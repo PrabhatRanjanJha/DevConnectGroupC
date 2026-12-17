@@ -26,6 +26,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.PageRequest;
 
 import java.util.Map;
 
@@ -171,5 +172,32 @@ class DevConnectApplicationTests {
 				assertThat(projectMember.getDeveloper().getId()).isEqualTo(memberId);
 				assertThat(projectMember.getRole()).isEqualTo(ProjectMemberRole.CONTRIBUTOR);
 			});
+	}
+
+	@Test
+	@Transactional
+	void paginatesDevelopersAndDeveloperSkillSearch() {
+		Skill java = skillRepository.saveAndFlush(new Skill("Java", "Backend"));
+
+		Developer first = new Developer("First", "first-page@example.test", "3111111111");
+		first.setBio("First developer");
+		first.addSkill(java);
+		developerRepository.saveAndFlush(first);
+
+		Developer second = new Developer("Second", "second-page@example.test", "3222222222");
+		second.setBio("Second developer");
+		developerRepository.saveAndFlush(second);
+
+		var all = developerService.getAllDevelopers(PageRequest.of(0, 1));
+		assertThat(all.getContent()).hasSize(1);
+		assertThat(all.getTotalElements()).isEqualTo(2);
+		assertThat(all.getTotalPages()).isEqualTo(2);
+		assertThat(all.isFirst()).isTrue();
+		assertThat(all.isLast()).isFalse();
+
+		var search = developerService.getDeveloperBySkill("java", PageRequest.of(0, 10));
+		assertThat(search.getContent()).hasSize(1);
+		assertThat(search.getContent().get(0).name()).isEqualTo("First");
+		assertThat(search.getTotalElements()).isEqualTo(1);
 	}
 }

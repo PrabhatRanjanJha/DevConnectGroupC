@@ -14,8 +14,11 @@ public class PageResponseDTO<T> {
     private int page;
     private int size;
     private long totalElements;
+    private int totalPages;
+    private int numberOfElements;
     private boolean first;
     private boolean last;
+    private boolean empty;
 
     public PageResponseDTO() {}
 
@@ -25,8 +28,11 @@ public class PageResponseDTO<T> {
         response.page = pageData.getNumber();
         response.size = pageData.getSize();
         response.totalElements = pageData.getTotalElements();
+        response.totalPages = pageData.getTotalPages();
+        response.numberOfElements = pageData.getNumberOfElements();
         response.first = pageData.isFirst();
         response.last = pageData.isLast();
+        response.empty = pageData.isEmpty();
         return response;
     }
 
@@ -62,6 +68,22 @@ public class PageResponseDTO<T> {
         this.totalElements = totalElements;
     }
 
+    public int getTotalPages() {
+        return totalPages;
+    }
+
+    public void setTotalPages(int totalPages) {
+        this.totalPages = totalPages;
+    }
+
+    public int getNumberOfElements() {
+        return numberOfElements;
+    }
+
+    public void setNumberOfElements(int numberOfElements) {
+        this.numberOfElements = numberOfElements;
+    }
+
     public boolean isFirst() {
         return first;
     }
@@ -76,5 +98,13 @@ public class PageResponseDTO<T> {
 
     public void setLast(boolean last) {
         this.last = last;
+    }
+
+    public boolean isEmpty() {
+        return empty;
+    }
+
+    public void setEmpty(boolean empty) {
+        this.empty = empty;
     }
 }

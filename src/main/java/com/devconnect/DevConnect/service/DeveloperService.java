@@ -3,6 +3,8 @@ package com.devconnect.DevConnect.service;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
 import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.PageResponseDTO;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -13,6 +15,8 @@ public interface DeveloperService {
      */
     List<DeveloperResponse> getAllDevelopers();
 
+    PageResponseDTO<DeveloperResponse> getAllDevelopers(Pageable pageable);
+
     /*
     Retrieves a developer profile by ID
      */
@@ -22,6 +26,8 @@ public interface DeveloperService {
     Search developers by skill(Case-Sensitive)
      */
     List<DeveloperResponse> getDeveloperBySkill(String skill);
+
+    PageResponseDTO<DeveloperResponse> getDeveloperBySkill(String skill, Pageable pageable);
 
     /*
     Create a new Developer Profile

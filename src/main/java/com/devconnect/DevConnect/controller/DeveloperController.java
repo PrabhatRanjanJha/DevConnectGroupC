@@ -5,6 +5,10 @@ import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
 import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.validation.Valid;
+import com.devconnect.DevConnect.dto.PageResponseDTO;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,8 +27,11 @@ public class DeveloperController {
 
 
     @GetMapping
-    public List<DeveloperResponse> getAllDevelopers() {
-        return developerService.getAllDevelopers();
+    public PageResponseDTO<DeveloperResponse> getAllDevelopers(
+            @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC)
+            Pageable pageable
+    ) {
+        return developerService.getAllDevelopers(pageable);
     }
 
     // Path Variable
@@ -34,13 +41,12 @@ public class DeveloperController {
     }
 
     @GetMapping("/search")
-    public List<DeveloperResponse> getDevelopersBySkill(
+    public PageResponseDTO<DeveloperResponse> getDevelopersBySkill(
             @RequestParam String skill,
-            @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "0") int cpunt
+            @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC)
+            Pageable pageable
     ) {
-
-        return developerService.getDeveloperBySkill(skill);
+        return developerService.getDeveloperBySkill(skill, pageable);
     }
 
     @PostMapping

@@ -6,6 +6,7 @@ import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.exception.DuplicateResourceException;
 import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.exception.ValidationException;
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
@@ -13,6 +14,10 @@ import com.devconnect.DevConnect.repository.SkillRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Map;
@@ -39,6 +44,14 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     @Transactional(readOnly = true)
+    public PageResponseDTO<DeveloperResponse> getAllDevelopers(Pageable pageable) {
+        Page<DeveloperResponse> page =
+            developerRepository.findAll(normalizePageable(pageable)).map(this::toResponse);
+        return PageResponseDTO.of(page);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public DeveloperResponse getDeveloperById(Long id) {
         Developer developer = developerRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Developer", "id", id));
@@ -49,6 +62,17 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Transactional(readOnly = true)
     public List<DeveloperResponse> getDeveloperBySkill(String skill) {
         return developerRepository.getDeveloperBySkill(skill).stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponseDTO<DeveloperResponse> getDeveloperBySkill(String skill, Pageable pageable) {
+        if (skill == null || skill.isBlank()) {
+            throw new ValidationException(Map.of("skill", "Skill is required"));
+        }
+        Page<DeveloperResponse> page =
+            developerRepository.getDeveloperBySkill(skill.trim(), normalizePageable(pageable)).map(this::toResponse);
+        return PageResponseDTO.of(page);
     }
 
     @Override
@@ -160,5 +184,14 @@ public class DeveloperServiceImpl implements DeveloperService {
             developer.getGithubInURL(),
             developer.getYearsOfExperience()
         );
+    }
+
+    private Pageable normalizePageable(Pageable pageable) {
+        int pageNumber = pageable == null ? 0 : Math.max(pageable.getPageNumber(), 0);
+        int pageSize = pageable == null ? 20 : Math.min(Math.max(pageable.getPageSize(), 1), 100);
+        Sort sort = pageable == null || pageable.getSort().isUnsorted()
+            ? Sort.by(Sort.Direction.ASC, "id")
+            : pageable.getSort();
+        return PageRequest.of(pageNumber, pageSize, sort);
     }
 }

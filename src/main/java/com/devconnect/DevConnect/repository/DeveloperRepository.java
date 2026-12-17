@@ -1,6 +1,9 @@
 package com.devconnect.DevConnect.repository;
 
 import com.devconnect.DevConnect.model.Developer;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -49,8 +52,9 @@ public interface DeveloperRepository extends JpaRepository<Developer,Long> {
     Optional<Developer> findByEmailOrPhoneNumber(String email, String phoneNumber);
 
 
-    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
+    @Query("SELECT DISTINCT d FROM Developer d JOIN FETCH d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
     List<Developer> getDeveloperBySkill(@Param("skill") String skill);
 
-
+    @Query("SELECT DISTINCT d FROM Developer d JOIN FETCH d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
+    Page<Developer> getDeveloperBySkill(@Param("skill") String skill, Pageable pageable);
 }
